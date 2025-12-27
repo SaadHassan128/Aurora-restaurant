@@ -1,0 +1,182 @@
+@if (loading()) {
+  <div class="min-h-screen flex items-center justify-center">
+    <div class="spinner"></div>
+  </div>
+}
+
+@if (!loading() && recipe()) {
+  <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <!-- Hero Image Section -->
+    <div class="relative h-[500px] bg-gradient-to-b from-black/50 to-transparent">
+      <img
+        [src]="recipe()!.image"
+        [alt]="recipe()!.title"
+        class="w-full h-full object-cover"
+      >
+      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+
+      <!-- Recipe Title Overlay -->
+      <div class="absolute bottom-0 left-0 right-0 p-8 text-white">
+        <div class="container-custom">
+          <h1 class="text-4xl md:text-6xl font-display font-bold mb-4">
+            {{ recipe()!.title }}
+          </h1>
+          <div class="flex flex-wrap items-center gap-6 text-lg">
+            <div class="flex items-center gap-2">
+              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+              </svg>
+              <span>{{ recipe()!.cookingTime }} minutes</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
+              </svg>
+              <span>{{ currentServings() }} servings</span>
+            </div>
+            @if (recipe()!.difficulty) {
+              <span class="badge badge-primary">{{ recipe()!.difficulty }}</span>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="sticky top-16 z-40 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-md">
+      <div class="container-custom py-4">
+        <div class="flex flex-wrap gap-3">
+          <button (click)="toggleBookmark()" class="btn" [class.btn-primary]="isBookmarked()" [class.btn-outline]="!isBookmarked()">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            {{ isBookmarked() ? 'Saved' : 'Save' }}
+          </button>
+          <button (click)="shareRecipe()" class="btn btn-outline">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+            </svg>
+            Share
+          </button>
+          <button (click)="printRecipe()" class="btn btn-outline no-print">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+            </svg>
+            Print
+          </button>
+          <a [routerLink]="['/cooking-mode', recipe()!.id]" class="btn btn-secondary ml-auto">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Start Cooking Mode
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container-custom py-8">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Left Column - Ingredients & Nutrition -->
+        <div class="lg:col-span-1 space-y-6">
+          <!-- Ingredients -->
+          <div class="card p-6">
+            <div class="flex items-center justify-between mb-6">
+              <h2 class="text-2xl font-display font-bold">Ingredients</h2>
+              <div class="flex items-center gap-2 bg-gray-100 dark:bg-gray-700 rounded-full p-1">
+                <button (click)="adjustServings(-1)" class="p-2 rounded-full hover:bg-white dark:hover:bg-gray-600 transition">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/>
+                  </svg>
+                </button>
+                <span class="px-3 font-semibold">{{ currentServings() }}</span>
+                <button (click)="adjustServings(1)" class="p-2 rounded-full hover:bg-white dark:hover:bg-gray-600 transition">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <ul class="space-y-3">
+              @for (ingredient of recipe()!.ingredients; track $index) {
+                <li class="flex items-start gap-3">
+                  <input
+                    type="checkbox"
+                    [checked]="checkedIngredients().has($index)"
+                    (change)="toggleIngredient($index)"
+                    class="mt-1 w-5 h-5 rounded border-gray-300 text-primary focus:ring-primary"
+                  >
+                  <span [class.line-through]="checkedIngredients().has($index)" [class.text-gray-400]="checkedIngredients().has($index)">
+                    <strong>{{ getAdjustedQuantity(ingredient.quantity) }} {{ ingredient.unit }}</strong>
+                    {{ ingredient.description }}
+                  </span>
+                </li>
+              }
+            </ul>
+
+            <button (click)="addAllToShoppingList()" class="btn btn-secondary w-full mt-6">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+              </svg>
+              Add All to Shopping List
+            </button>
+          </div>
+
+          <!-- Nutrition -->
+          @if (recipe()!.nutrition) {
+            <div class="card p-6">
+              <h3 class="text-xl font-display font-bold mb-4">Nutrition (per serving)</h3>
+              <div class="space-y-3">
+                <div class="flex justify-between items-center">
+                  <span class="text-gray-600 dark:text-gray-400">Calories</span>
+                  <span class="font-bold">{{ recipe()!.nutrition!.calories }} kcal</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-gray-600 dark:text-gray-400">Protein</span>
+                  <span class="font-bold">{{ recipe()!.nutrition!.protein }}g</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-gray-600 dark:text-gray-400">Carbs</span>
+                  <span class="font-bold">{{ recipe()!.nutrition!.carbs }}g</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-gray-600 dark:text-gray-400">Fat</span>
+                  <span class="font-bold">{{ recipe()!.nutrition!.fat }}g</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-gray-600 dark:text-gray-400">Fiber</span>
+                  <span class="font-bold">{{ recipe()!.nutrition!.fiber }}g</span>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Right Column - Instructions -->
+        <div class="lg:col-span-2">
+          <div class="card p-6">
+            <h2 class="text-2xl font-display font-bold mb-6">Instructions</h2>
+            <div class="space-y-6">
+              @if (recipe()!.instructions && recipe()!.instructions!.length > 0) {
+                @for (step of recipe()!.instructions!; track $index) {
+                  <div class="flex gap-4">
+                    <div class="flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white font-bold">
+                      {{ $index + 1 }}
+                    </div>
+                    <p class="flex-1 text-lg pt-1.5">{{ step }}</p>
+                  </div>
+                }
+              } @else {
+                <p class="text-gray-600 dark:text-gray-400">
+                  Visit the original recipe at <a [href]="recipe()!.sourceUrl" target="_blank" class="text-primary hover:underline">{{ recipe()!.publisher }}'s website</a> for detailed cooking instructions.
+                </p>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}

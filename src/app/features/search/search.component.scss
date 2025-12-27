@@ -1,0 +1,17 @@
+.gradient-text {
+  background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.btn-outline {
+  background: transparent;
+  border: 2px solid #FF6B6B;
+  color: #FF6B6B;
+
+  &:hover {
+    background: #FF6B6B;
+    color: white;
+  }
+}

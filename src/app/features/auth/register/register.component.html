@@ -1,0 +1,100 @@
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/10 py-12 px-4">
+  <div class="max-w-2xl w-full">
+    <div class="text-center mb-8">
+      <h1 class="text-4xl font-display font-bold gradient-text mb-2">Join Aurora Recipe</h1>
+      <p class="text-gray-600 dark:text-gray-400">Create your account and start cooking</p>
+    </div>
+
+    <div class="card p-8">
+      <h2 class="text-2xl font-bold mb-6 text-center">Create Account</h2>
+
+      @if (error()) {
+        <div class="mb-4 p-4 bg-red-100 dark:bg-red-900/30 border border-red-400 text-red-700 dark:text-red-400 rounded-lg">
+          {{ error() }}
+        </div>
+      }
+
+      <form (ngSubmit)="register()" class="space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div>
+            <label class="block text-sm font-semibold mb-2">First Name *</label>
+            <input type="text" [(ngModel)]="firstName" name="firstName" required
+                   class="w-full px-4 py-3 rounded-lg border-2 border-gray-200 dark:border-gray-700 focus:border-primary bg-white dark:bg-gray-800">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold mb-2">Last Name *</label>
+            <input type="text" [(ngModel)]="lastName" name="lastName" required
+                   class="w-full px-4 py-3 rounded-lg border-2 border-gray-200 dark:border-gray-700 focus:border-primary bg-white dark:bg-gray-800">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold mb-2">Email Address *</label>
+          <input type="email" [(ngModel)]="email" name="email" required
+                 class="w-full px-4 py-3 rounded-lg border-2 border-gray-200 dark:border-gray-700 focus:border-primary bg-white dark:bg-gray-800">
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold mb-2">Phone Number</label>
+          <input type="tel" [(ngModel)]="phoneNumber" name="phoneNumber"
+                 class="w-full px-4 py-3 rounded-lg border-2 border-gray-200 dark:border-gray-700 focus:border-primary bg-white dark:bg-gray-800">
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold mb-2">Password *</label>
+          <div class="relative">
+            <input [type]="showPassword() ? 'text' : 'password'" [(ngModel)]="password" name="password" required
+                   class="w-full px-4 py-3 pr-12 rounded-lg border-2 border-gray-200 dark:border-gray-700 focus:border-primary bg-white dark:bg-gray-800">
+            <button type="button" (click)="togglePasswordVisibility()"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+              </svg>
+            </button>
+          </div>
+          @if (password()) {
+            <div class="mt-2 flex gap-1">
+              <div class="h-1 flex-1 rounded" [class.bg-red-500]="getPasswordStrength() === 'weak'" [class.bg-gray-200]="getPasswordStrength() !== 'weak'"></div>
+              <div class="h-1 flex-1 rounded" [class.bg-yellow-500]="getPasswordStrength() === 'medium'" [class.bg-green-500]="getPasswordStrength() === 'strong'" [class.bg-gray-200]="getPasswordStrength() === 'weak'"></div>
+              <div class="h-1 flex-1 rounded" [class.bg-green-500]="getPasswordStrength() === 'strong'" [class.bg-gray-200]="getPasswordStrength() !== 'strong'"></div>
+            </div>
+            <p class="text-xs mt-1 text-gray-600 dark:text-gray-400">
+              Password strength: <span class="font-semibold" [class.text-red-500]="getPasswordStrength() === 'weak'" [class.text-yellow-500]="getPasswordStrength() === 'medium'" [class.text-green-500]="getPasswordStrength() === 'strong'">
+                {{ getPasswordStrength() }}
+              </span>
+            </p>
+          }
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold mb-2">Confirm Password *</label>
+          <input type="password" [(ngModel)]="confirmPassword" name="confirmPassword" required
+                 class="w-full px-4 py-3 rounded-lg border-2 border-gray-200 dark:border-gray-700 focus:border-primary bg-white dark:bg-gray-800">
+        </div>
+
+        <div>
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" [(ngModel)]="acceptTerms" name="acceptTerms"
+                   class="mt-1 w-5 h-5 rounded border-gray-300 text-primary focus:ring-primary">
+            <span class="text-sm">I accept the <a href="#" class="text-primary hover:underline">Terms and Conditions</a> and <a href="#" class="text-primary hover:underline">Privacy Policy</a></span>
+          </label>
+        </div>
+
+        <button type="submit" [disabled]="loading()" class="btn btn-primary w-full py-3 text-lg">
+          @if (loading()) {
+            <div class="spinner border-2 w-5 h-5"></div>
+            <span>Creating account...</span>
+          } @else {
+            <span>Create Account</span>
+          }
+        </button>
+      </form>
+
+      <p class="mt-6 text-center text-gray-600 dark:text-gray-400">
+        Already have an account?
+        <a routerLink="/auth/login" class="text-primary font-semibold hover:underline">Login</a>
+      </p>
+    </div>
+  </div>
+</div>
